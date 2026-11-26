@@ -1,2 +1,10 @@
 .git
 .vscode
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+# Dependencias temporales (no se necesitan para una web estática)
+node_modules/
+package.json
+package-lock.json

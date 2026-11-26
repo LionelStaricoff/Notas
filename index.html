@@ -4,6 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#22CD1C">
+    <!-- iOS: Safari NO usa el manifest para iconos ni muestra prompt. Necesita esto: -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Notas">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link
         href="https://fonts.googleapis.com/css2?family=Kalam&family=Orbitron:wght@500&family=Permanent+Marker&family=Roboto:wght@100;300;400&display=swap"
         rel="stylesheet">
@@ -115,6 +122,61 @@
             </div>
         </div>    
     </main>
+
+    <!-- Botón de instalación PWA (se muestra solo si es instalable o en iOS) -->
+    <button id="pwa-install" class="pwa-install" hidden>📲 Instalar app</button>
+
+    <script>
+      // ---------- Service Worker ----------
+      // NUNCA tragar el error en silencio: un 404 acá rompe la instalabilidad.
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('SW registration:', e));
+        });
+      }
+
+      // ---------- Instalación PWA (Android + iOS) ----------
+      (function () {
+        var btn = document.getElementById('pwa-install');
+        var deferredPrompt = null;
+        var isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+
+        // Si ya está instalada, no mostramos nada.
+        if (isStandalone) return;
+
+        // Android / Chrome / Edge: evento nativo de instalación.
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          btn.hidden = false;
+        });
+
+        // iOS (Safari no dispara beforeinstallprompt): mostramos instrucciones.
+        var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+        if (isIOS) btn.hidden = false;
+
+        btn.addEventListener('click', function () {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function () {
+              deferredPrompt = null;
+              btn.hidden = true;
+            });
+          } else if (isIOS) {
+            alert('Para instalar en iPhone:\n\n1) Tocá el botón Compartir (⬆️) en Safari\n2) Elegí "Añadir a pantalla de inicio"\n3) Tocá "Añadir"');
+          } else {
+            alert('Para instalar: abrí el menú del navegador (⋮) y elegí "Instalar app" o "Añadir a pantalla de inicio".');
+          }
+        });
+
+        // Si se instala, ocultamos el botón.
+        window.addEventListener('appinstalled', function () {
+          btn.hidden = true;
+        });
+      })();
+    </script>
 </body>
 
 </html>

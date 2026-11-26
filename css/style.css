@@ -660,3 +660,34 @@ main {
     --claroOscuroImg: invert(0%);
     --backgroundClaroOscuro: rgb(235, 233, 231);
 }
+
+/* Botón flotante de instalación PWA */
+.pwa-install {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 50;
+    padding: 12px 18px;
+    font-family: 'Kalam', cursive;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #000;
+    background-color: rgb(255, 215, 0);
+    border: 3px ridge rgb(231, 184, 11);
+    border-radius: 14px;
+    box-shadow: 6px 6px 6px rgba(38, 46, 39, 0.8);
+    cursor: pointer;
+    transition: transform 0.1s ease, background-color 0.2s ease;
+}
+
+.pwa-install:hover {
+    background-color: rgb(255, 228, 70);
+}
+
+.pwa-install:active {
+    transform: scale(0.92);
+}
+
+.pwa-install[hidden] {
+    display: none;
+}
