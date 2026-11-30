@@ -31,6 +31,7 @@ util.setTheme(localStorage.getItem('theme') || 'light');
 // panel desarrolladores
  document.getElementById("cerrarModal").addEventListener("click",util.cerrarModal);
 
-//para sacar el error del menu
-document.getElementById("checkbox").addEventListener("click",util.cerrarMenu);
+// El menu se controla por CSS a traves del checkbox (#checkbox:checked).
+// No se registra cerrarMenu aqui porque su timeout cerraba el menu
+// prematuramente, impidiendo hacer click en las opciones.
 
