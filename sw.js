@@ -1,6 +1,6 @@
 // Service worker con scope RAÍZ: este archivo DEBE servirse como /sw.js.
 // En /js/ u otro subdirectorio solo controlaría ese prefijo (ver SKILL.md).
-const CACHE = 'app-notas-shell-v2';
+const CACHE = 'app-notas-shell-v3';
 
 // Solo shell estática con cache-first. Datos y navegaciones: network-first.
 const SHELL = [
@@ -48,35 +48,57 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
   if (event.request.method !== 'GET') return;
 
-  // Shell cache-first (funciona sin conexión).
-  if (SHELL.includes(url.pathname)) {
-    event.respondWith(caches.match(event.request).then((r) => r || fetch(event.request)));
+  // Fuentes de Google: cache-first en runtime (cross-origin).
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request)
+          .then((res) => {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(event.request, copy));
+            return res;
+          })
+          .catch(() => cached);
+      })
+    );
     return;
   }
 
-  // Navegaciones y datos: network-first con respaldo en caché + fallback offline.
+  // Solo mismo origen a partir de acá.
+  if (url.origin !== self.location.origin) return;
+
+  // Cache-first para TODOS los assets same-origin (CSS, JS, imágenes, etc.).
+  // Se pobla en runtime la primera vez que se piden.
   event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        if (res.ok && url.pathname === '/') {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('/', copy));
-        }
-        return res;
-      })
-      .catch(() =>
-        caches.match(event.request).then(
-          (cached) =>
-            cached ||
-            (event.request.mode === 'navigate' ? caches.match('/') : null) ||
-            new Response('Sin conexión', {
-              status: 503,
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-            })
-        )
-      )
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(event.request, copy));
+          }
+          // Mantener '/' cacheado para navegaciones offline.
+          if (res.ok && url.pathname === '/') {
+            const copy2 = res.clone();
+            caches.open(CACHE).then((c) => c.put('/', copy2));
+          }
+          return res;
+        })
+        .catch(() =>
+          event.request.mode === 'navigate'
+            ? caches.match('/').then((r) => r || new Response('Sin conexión', {
+                status: 503,
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+              }))
+            : new Response('Sin conexión', {
+                status: 503,
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+              })
+        );
+    })
   );
 });
