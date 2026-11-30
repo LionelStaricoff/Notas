@@ -1,6 +1,6 @@
 {
-  "name": "App Notas",
-  "short_name": "Notas",
+  "name": "NotasFlow",
+  "short_name": "NotasFlow",
   "description": "Aplicación de notas con tablero Kanban: Ideas, En Proceso, Completadas",
   "id": "/",
   "scope": "/",
