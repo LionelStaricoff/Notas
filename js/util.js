@@ -362,6 +362,11 @@ const util = {
   promptBase: (frase) => {
     const main = document.querySelector('main');
 
+    // Evita acumulacion de carteles al hacer muchos clics
+    document.querySelectorAll('.promptBase').forEach((cartel) => {
+      if (cartel.parentNode) cartel.parentNode.removeChild(cartel);
+    });
+
     const div = document.createElement('div');
     div.className = 'promptBase';
 
@@ -382,6 +387,11 @@ const util = {
 
   confirmacionBase: (titulo, pregunta, callbackAceptar) => {
     const main = document.querySelector('main')
+    // Evita acumulacion de carteles al hacer muchos clics:
+    // se eliminan los confirmaciones anteriores antes de crear uno nuevo.
+    document.querySelectorAll('.promptConfirmacion').forEach((cartel) => {
+      if (cartel.parentNode) cartel.parentNode.removeChild(cartel);
+    });
     const div = document.createElement('div');
     div.className = 'promptConfirmacion'
 
